@@ -36,3 +36,6 @@ go.work.sum
 # local workspace for developing against ../layer1-cache-connector
 go.work
 go.work.sum
+
+# output of the verify-layer2-cache-connector skill
+.claude/verify-evidence/
