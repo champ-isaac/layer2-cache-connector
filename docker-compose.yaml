@@ -47,7 +47,6 @@ services:
     ports:
       - "11211:11211"
 
-  # The inmemory backend runs inside the Go process, so it has no container.
 
 volumes:
   redis_data:
