@@ -41,6 +41,9 @@ func OptionsFromURL(u *url.URL, envPrefix string, tls bool) ([]Option, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := rejectLocalPolicy(l.Policy); err != nil {
+		return nil, err
+	}
 	limits := []Option{WithMaxMemory(l.MaxMemory), WithEvictionPolicy(l.Policy)}
 	if u.Host == "" {
 		if tls {

@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/bradfitz/gomemcache v0.0.0-20260422231931-4d751bb6e37c
-	github.com/champ-isaac/layer1-cache-connector v0.0.0-20261202095530-33dcfdf74877
+	github.com/champ-isaac/layer1-cache-connector v0.0.0-20261202224921-eddadc754ca0
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/stretchr/testify v1.12.1
 )
