@@ -118,6 +118,16 @@ func WithEvictionPolicy(p cache.EvictionPolicy) Option {
 	}
 }
 
+// rejectLocalPolicy refuses a policy that only layer1's inmemory backend can
+// run. A server cannot apply it, and falling back to another policy would give
+// the caller an algorithm they did not ask for.
+func rejectLocalPolicy(p cache.EvictionPolicy) error {
+	if p.Local() {
+		return fmt.Errorf("redis: eviction_policy %q is only supported by the inmemory backend", p)
+	}
+	return nil
+}
+
 func New(ctx context.Context, opts ...Option) (*Client, error) {
 	client := &Client{
 		addr:         "127.0.0.1:6379",
@@ -133,6 +143,11 @@ func New(ctx context.Context, opts ...Option) (*Client, error) {
 
 	for _, opt := range opts {
 		opt(client)
+	}
+	// Checked before any connection. Every open path ends here, DSN and
+	// WithEvictionPolicy alike, with or without a limit.
+	if err := rejectLocalPolicy(client.limits.Policy); err != nil {
+		return nil, err
 	}
 
 	rsOpts := &redis.Options{
