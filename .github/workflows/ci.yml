@@ -19,10 +19,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Measured on the four packages below: 237 of 237 statements, 100.0%, with
-  # the same go test command as the Unit Tests job. The root layer2 package is
-  # left out because it is still stub bodies with no tests; add it to
-  # COVER_PKGS when it has an implementation.
+  # Measured on the four packages below: 249 of 249 statements, 100.0%, with
+  # the same go test command as the Unit Tests job. The module has no root
+  # package; add a package to COVER_PKGS when it gets tests.
   COVERAGE_THRESHOLD: "100"
   COVER_PKGS: ./redis,./valkey,./memcached,./utils
 

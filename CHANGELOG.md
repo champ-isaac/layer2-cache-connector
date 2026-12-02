@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed
+
+- The root `layer2` package (`layer2.go`, `decorate.go`, `typed.go`). Every method body was `panic("not implemented")` and nothing called it: `Cache`, `New`, `NewRedis`, `NewMemcached`, `NewNamespace`, `NewTiered`, `NewTyped`, `JSONCodec`, `GetOrLoad` and `ErrUnsupported`. The module now has only the `redis`, `valkey`, `memcached` and `utils` packages. Namespacing, typed values, read-through loading and tiering can come back as a package when a consumer needs one.
+
 ### Changed
 
 - `redis`, `valkey` and `memcached` reject, when the cache is opened and before any connection, every eviction policy for which layer1's `cache.EvictionPolicy.Local()` is true (`fifo`, `lru`, `clock`, `sieve`, `lfu`, `slru`, `2q`, `s3-fifo`, `arc`). The error names the policy and says only the `inmemory` backend supports it. This covers `redis.New` with `WithEvictionPolicy` and the DSN or config path. The `memcached` error for any other `eviction_policy` now names the policy too. `go.mod` now requires layer1 at `v0.0.0-20261202224921-eddadc754ca0` (`eddadc754ca0`).
