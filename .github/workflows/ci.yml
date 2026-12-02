@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [develop, main]
+    branches: [master, develop]
   pull_request:
-    branches: [develop, main]
+    branches: [master, develop]
   # Weekly Security run (Monday 06:00 UTC), so a new vulnerability in a
   # dependency or the standard library shows up without waiting for a push.
   # The other jobs skip this event.
