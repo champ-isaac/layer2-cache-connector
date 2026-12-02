@@ -109,8 +109,15 @@ func expiration(ttl time.Duration, now time.Time) int32 {
 func factory(_ context.Context, u *url.URL) (cache.Cache, error) {
 	var addrs []string
 	q := u.Query()
-	if q.Get(cache.QueryMaxMemory) != "" || q.Get(cache.QueryEvictionPolicy) != "" {
-		return nil, errors.New("memcached: max_memory and eviction_policy are server startup options (-m, -M) and cannot be set from the client")
+	const startupOnly = "memcached: max_memory and eviction_policy are server startup options (-m, -M) and cannot be set from the client"
+	if s := q.Get(cache.QueryEvictionPolicy); s != "" {
+		if p, err := cache.ParseEvictionPolicy(s); err == nil && p.Local() {
+			return nil, fmt.Errorf("memcached: eviction_policy %q is only supported by the inmemory backend", p)
+		}
+		return nil, fmt.Errorf("%s (eviction_policy %q)", startupOnly, s)
+	}
+	if q.Get(cache.QueryMaxMemory) != "" {
+		return nil, errors.New(startupOnly)
 	}
 	if u.Host != "" {
 		addrs = append(addrs, u.Host)

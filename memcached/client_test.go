@@ -105,9 +105,14 @@ func TestFactoryFromEnv(t *testing.T) {
 
 func TestFactoryRefusesServerStartupOptions(t *testing.T) {
 	srv := newFakeServer(t)
-	for _, q := range []string{"max_memory=64mb", "eviction_policy=allkeys-lru", "max_memory=0"} {
+	const startupOnly = "memcached: max_memory and eviction_policy are server startup options (-m, -M) and cannot be set from the client"
+	for q, want := range map[string]string{
+		"max_memory=64mb":             startupOnly,
+		"max_memory=0":                startupOnly,
+		"eviction_policy=allkeys-lru": startupOnly + ` (eviction_policy "allkeys-lru")`,
+	} {
 		_, err := cache.Open(ctx, "memcached://"+srv.Addr()+"?"+q)
-		assert.EqualError(t, err, "memcached: max_memory and eviction_policy are server startup options (-m, -M) and cannot be set from the client", q)
+		assert.EqualError(t, err, want, q)
 	}
 	_, err := cache.FromConfig(ctx, cache.Config{Driver: "memcached", EvictionPolicy: "volatile-lru"})
 	assert.ErrorContains(t, err, "cannot be set from the client", "the config file keys are refused too")
