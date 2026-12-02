@@ -27,6 +27,33 @@ env:
   COVER_PKGS: ./redis,./valkey,./memcached,./utils
 
 jobs:
+  # Git-flow check, pull requests only. A ruleset cannot look at the source
+  # branch, so this job does. Add its name, "Branch Flow", to the required
+  # checks. master takes only release/* and hotfix/*. develop takes feature/*,
+  # plus release/* and hotfix/* for the back-merge, and dependabot/*.
+  # The check is by branch name. It does not prove a release branch was cut
+  # from develop. The names go through env, never straight into the script.
+  flow:
+    name: Branch Flow
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$BASE" in
+            master)  allowed='release/* or hotfix/*' ;;
+            develop) allowed='feature/*, release/*, hotfix/* or dependabot/*' ;;
+            *)       echo "Branch Flow: no rule for base $BASE"; exit 0 ;;
+          esac
+          case "$BASE:$HEAD" in
+            master:release/*|master:hotfix/*) ;;
+            develop:feature/*|develop:release/*|develop:hotfix/*|develop:dependabot/*) ;;
+            *) echo "::error::A pull request into $BASE must come from $allowed, not $HEAD"; exit 1 ;;
+          esac
+          echo "ok: $HEAD into $BASE"
+
   quality:
     name: Code Quality
     if: github.event_name != 'schedule'
