@@ -32,3 +32,7 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# local workspace for developing against ../layer1-cache-connector
+go.work
+go.work.sum
